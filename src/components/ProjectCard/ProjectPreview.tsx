@@ -30,6 +30,40 @@ export function ProjectPreview({ kind, title }: Props) {
             <div className={styles.source}>↳ Source document · account guide</div>
           </div>
         )}
+        {kind === 'storefront' && (
+          <div className={styles.storefrontFrame}>
+            <div className={styles.plotLabel}>FSOCIETY // DUAL-CLIENT <span>WEB + NATIVE ANDROID</span></div>
+            <div className={styles.storefrontSplit}>
+              <div className={styles.storeWebPane}>
+                <div className={styles.storePaneBar}>
+                  <span>WEB · REACT</span>
+                  <span>API /V1</span>
+                </div>
+                <div className={styles.storeHeroTitle}>HIT HARD</div>
+                <div className={styles.storeHeroMeta}>
+                  <span>DROP: SS26</span>
+                  <span>FASTAPI + PG</span>
+                </div>
+              </div>
+              <div className={styles.storeMobilePane}>
+                <div className={styles.storeMobileHead}>
+                  <span>ANDROID</span>
+                  <span>RUST</span>
+                </div>
+                <div className={styles.storeMobileStack}>
+                  <span className={styles.storePill}>MAKEPAD UI</span>
+                  <span className={styles.storeSubNote}>NO WEBVIEW</span>
+                </div>
+                <div className={styles.storeMobileTabs}>
+                  <b>HOME</b>
+                  <span>SHOP</span>
+                  <span>REALITY</span>
+                </div>
+              </div>
+            </div>
+            <div className={styles.storeFooter}>SHARED CATALOG &amp; REALITY API <span>ARM64 APK · V0.16</span></div>
+          </div>
+        )}
         {kind === 'attractor' && (
           <div className={styles.attractorFrame}>
             <div className={styles.plotLabel}>LORENZ SYSTEM <span>σ 10 · ρ 28 · β 2.67</span></div>

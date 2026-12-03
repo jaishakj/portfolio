@@ -22,6 +22,27 @@ const VIEWPORTS = [
   { name: 'landscape-800x360', width: 800, height: 360, mobile: true }
 ];
 
+async function waitForPort(port, timeout = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeout) {
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const req = http.get(`http://127.0.0.1:${port}/json`, (res) => {
+          let str = '';
+          res.on('data', d => str += d);
+          res.on('end', () => resolve(str));
+        });
+        req.on('error', reject);
+        req.setTimeout(500, () => req.destroy(new Error('timeout')));
+      });
+      return JSON.parse(data);
+    } catch {
+      await new Promise(r => setTimeout(r, 200));
+    }
+  }
+  throw new Error('Chrome remote port timed out');
+}
+
 async function runAudit() {
   const chromePath = 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
   const port = 9223;
@@ -36,16 +57,8 @@ async function runAudit() {
     'about:blank'
   ]);
 
-  await new Promise(r => setTimeout(r, 1500));
-
   try {
-    const list = await new Promise((resolve, reject) => {
-      http.get(`http://127.0.0.1:${port}/json`, (res) => {
-        let data = '';
-        res.on('data', chunk => data += chunk);
-        res.on('end', () => resolve(JSON.parse(data)));
-      }).on('error', reject);
-    });
+    const list = await waitForPort(port);
 
     const page = list.find(t => t.type === 'page');
     if (!page) throw new Error('No page target');

@@ -298,6 +298,20 @@ const Bash: Icon = (p: IconProps) => (
   </svg>
 );
 
+const Rust: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="#DE3F24" strokeWidth="1.7" {...p}>
+    <circle cx="12" cy="12" r="8" />
+    <circle cx="12" cy="12" r="2.6" fill="#DE3F24" stroke="none" />
+    <path strokeLinecap="round" d="M12 2v2.4M12 19.6V22M2 12h2.4M19.6 12H22M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7" />
+  </svg>
+);
+
+const TailwindCSS: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="#38BDF8" {...p}>
+    <path d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C13.4 10.85 14.53 12 17 12c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.6 7.15 14.47 6 12 6zm-5 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.4 16.85 9.53 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.6 13.15 9.47 12 7 12z" />
+  </svg>
+);
+
 /* ---------- Generic concept icons (no real "brand" exists) ---------- */
 
 const SQLIcon: Icon = Database;
@@ -334,7 +348,10 @@ export const techIcons: Record<string, Icon> = {
   MATLAB: Matlab,
   Jupyter,
   'React.js': React,
+  React,
   FastAPI,
+  Rust,
+  'Tailwind CSS': TailwindCSS,
   'REST API': RestApiIcon,
   Docker,
   GitHub: GitHubIcon,

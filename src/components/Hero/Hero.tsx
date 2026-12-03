@@ -7,6 +7,7 @@ import { Magnetic } from '../Magnetic/Magnetic';
 import { GitHubIcon, LinkedInIcon } from '../Contact/BrandIcons';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import { Mascot } from '../Mascot/Mascot';
+import { projects } from '../../data/projects';
 import styles from './Hero.module.css';
 
 const PHOTO_PORTRAIT = '/assets/anime2.png';
@@ -110,7 +111,7 @@ export function Hero() {
                 <span className={styles.metricLabel}>Inference Latency</span>
               </div>
               <div className={styles.metricItem}>
-                <span className={styles.metricValue}>08</span>
+                <span className={styles.metricValue}>{String(projects.length).padStart(2, '0')}</span>
                 <span className={styles.metricLabel}>Published Systems</span>
               </div>
               <div className={styles.metricItem}>

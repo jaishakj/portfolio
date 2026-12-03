@@ -100,7 +100,8 @@
 .projectList { display: grid; gap: 1.35rem; }
 .project p { margin-top: 0.35rem; color: var(--color-text-muted); font-size: 0.88rem; line-height: 1.7; }
 .project > span { display: inline-block; margin-top: 0.5rem; color: var(--color-accent); font-size: 0.62rem; }
-.projectLink { display: inline-flex; align-items: center; gap: .4rem; margin-top: .7rem; color: var(--md-sys-color-primary); font-size: .78rem; font-weight: 700; }
+.projectLinks { display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; margin-top: .7rem; }
+.projectLink { display: inline-flex; align-items: center; gap: .4rem; color: var(--md-sys-color-primary); font-size: .78rem; font-weight: 700; }
 .projectLink:hover { text-decoration: underline; text-underline-offset: 3px; }
 .skills { display: grid; gap: 0.85rem; }
 .skills > div { display: grid; grid-template-columns: 115px 1fr; gap: 0.75rem; }
@@ -157,6 +158,6 @@
   .header h1, .entry h3, .project h3, .sectionHeading h2 { color: #111; }
   .contact, .entry ul, .detail, .project p, .skills dd, .certifications { color: #333; }
   .section, .entry, .project { break-inside: avoid; }
-  .download, .projectLink { display: none; }
+  .download, .projectLinks, .projectLink { display: none; }
   :global(.grain) { display: none !important; }
 }

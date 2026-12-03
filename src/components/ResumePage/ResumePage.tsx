@@ -84,7 +84,31 @@ export function ResumePage() {
                 </div>
                 <p>{project.description}</p>
                 <span>{project.technologies.join(' · ')}</span>
-                {project.github && <a className={styles.projectLink} href={project.github} target="_blank" rel="noreferrer">Source repository <span aria-hidden="true">↗</span></a>}
+                <div className={styles.projectLinks}>
+                  {project.live && (
+                    <a className={styles.projectLink} href={project.live} target="_blank" rel="noreferrer">
+                      Live demo <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {project.repositories ? (
+                    project.repositories.map((repo) => (
+                      <a key={repo.url} className={styles.projectLink} href={repo.url} target="_blank" rel="noreferrer">
+                        {repo.label} <span aria-hidden="true">↗</span>
+                      </a>
+                    ))
+                  ) : (
+                    project.github && (
+                      <a className={styles.projectLink} href={project.github} target="_blank" rel="noreferrer">
+                        Source repository <span aria-hidden="true">↗</span>
+                      </a>
+                    )
+                  )}
+                  {project.release && (
+                    <a className={styles.projectLink} href={project.release.url} target="_blank" rel="noreferrer">
+                      {project.release.label} <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
               </article>
             ))}
           </div>

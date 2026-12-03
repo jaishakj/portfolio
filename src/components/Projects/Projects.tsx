@@ -5,16 +5,23 @@ import styles from './Projects.module.css';
 
 type Filter = 'ALL' | 'AI' | 'SIM' | 'SYSTEMS';
 
+const matchesFilter = (category: string, filter: Filter) => {
+  if (filter === 'ALL') return true;
+  if (filter === 'AI') return category === 'AI & Vision' || category === 'Applied AI';
+  if (filter === 'SIM') return category === 'Scientific Computing';
+  return category === 'Systems & Games' || category === 'Full-Stack' || category === 'Data Analytics';
+};
+
+const formatCount = (count: number) => String(count).padStart(2, '0');
+
 export function Projects() {
   const [filter, setFilter] = useState<Filter>('ALL');
 
-  const filteredProjects = projects.filter((p) => {
-    if (filter === 'ALL') return true;
-    if (filter === 'AI') return p.category === 'AI & Vision' || p.category === 'Applied AI';
-    if (filter === 'SIM') return p.category === 'Scientific Computing';
-    if (filter === 'SYSTEMS') return p.category === 'Systems & Games' || p.category === 'Full-Stack' || p.category === 'Data Analytics';
-    return true;
-  });
+  const filteredProjects = projects.filter((p) => matchesFilter(p.category, filter));
+  const allCount = formatCount(projects.length);
+  const aiCount = formatCount(projects.filter((p) => matchesFilter(p.category, 'AI')).length);
+  const simCount = formatCount(projects.filter((p) => matchesFilter(p.category, 'SIM')).length);
+  const systemsCount = formatCount(projects.filter((p) => matchesFilter(p.category, 'SYSTEMS')).length);
 
   return (
     <div className={styles.wrapper}>
@@ -26,7 +33,7 @@ export function Projects() {
           className={`${styles.filterBtn} ${filter === 'ALL' ? styles.filterBtnActive : ''}`}
           onClick={() => setFilter('ALL')}
         >
-          ALL WORKS <span className={styles.filterCount}>[08]</span>
+          ALL WORKS <span className={styles.filterCount}>[{allCount}]</span>
         </button>
         <button
           type="button"
@@ -34,7 +41,7 @@ export function Projects() {
           className={`${styles.filterBtn} ${filter === 'AI' ? styles.filterBtnActive : ''}`}
           onClick={() => setFilter('AI')}
         >
-          AI &amp; COMPUTER VISION <span className={styles.filterCount}>[02]</span>
+          AI &amp; COMPUTER VISION <span className={styles.filterCount}>[{aiCount}]</span>
         </button>
         <button
           type="button"
@@ -42,7 +49,7 @@ export function Projects() {
           className={`${styles.filterBtn} ${filter === 'SIM' ? styles.filterBtnActive : ''}`}
           onClick={() => setFilter('SIM')}
         >
-          SCIENTIFIC COMPUTING <span className={styles.filterCount}>[02]</span>
+          SCIENTIFIC COMPUTING <span className={styles.filterCount}>[{simCount}]</span>
         </button>
         <button
           type="button"
@@ -50,7 +57,7 @@ export function Projects() {
           className={`${styles.filterBtn} ${filter === 'SYSTEMS' ? styles.filterBtnActive : ''}`}
           onClick={() => setFilter('SYSTEMS')}
         >
-          SYSTEMS &amp; FULL-STACK <span className={styles.filterCount}>[04]</span>
+          SYSTEMS &amp; FULL-STACK <span className={styles.filterCount}>[{systemsCount}]</span>
         </button>
       </div>
 

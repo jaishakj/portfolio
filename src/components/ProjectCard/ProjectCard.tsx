@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowUpRight, ChevronDown, ChevronUp } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, ChevronUp, Smartphone } from 'lucide-react';
 import type { Project } from '../../data/projects';
 import { Reveal } from '../Reveal/Reveal';
 import { GitHubIcon } from '../Contact/BrandIcons';
@@ -75,14 +75,27 @@ export function ProjectCard({ project, index, isFlagship }: Props) {
 
           {/* Action Links */}
           <div className={styles.links}>
-            {project.github && (
-              <a href={project.github} target="_blank" rel="noreferrer" className="btn btn-sm">
-                <GitHubIcon width={14} height={14} /> Repository <ArrowUpRight size={14} aria-hidden="true" />
-              </a>
-            )}
             {project.live && (
               <a href={project.live} target="_blank" rel="noreferrer" className="btn btn-sm btn-accent">
                 Live Demo <ArrowUpRight size={14} aria-hidden="true" />
+              </a>
+            )}
+            {project.repositories ? (
+              project.repositories.map((repo) => (
+                <a key={repo.url} href={repo.url} target="_blank" rel="noreferrer" className="btn btn-sm">
+                  <GitHubIcon width={14} height={14} /> {repo.label} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              ))
+            ) : (
+              project.github && (
+                <a href={project.github} target="_blank" rel="noreferrer" className="btn btn-sm">
+                  <GitHubIcon width={14} height={14} /> Repository <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )
+            )}
+            {project.release && (
+              <a href={project.release.url} target="_blank" rel="noreferrer" className="btn btn-sm">
+                <Smartphone size={14} aria-hidden="true" /> {project.release.label} <ArrowUpRight size={14} aria-hidden="true" />
               </a>
             )}
           </div>

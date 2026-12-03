@@ -1,3 +1,8 @@
+export type ProjectLinkItem = {
+  label: string;
+  url: string;
+};
+
 export type Project = {
   id: string;
   number: string;
@@ -8,9 +13,11 @@ export type Project = {
   solution: string;
   technologies: string[];
   category: 'AI & Vision' | 'Applied AI' | 'Scientific Computing' | 'Systems & Games' | 'Full-Stack' | 'Data Analytics';
-  preview: 'video' | 'rag' | 'attractor' | 'orbit' | 'game' | 'code' | 'dashboard' | 'workflow';
+  preview: 'video' | 'rag' | 'storefront' | 'attractor' | 'orbit' | 'game' | 'code' | 'dashboard' | 'workflow';
   github?: string;
+  repositories?: ProjectLinkItem[];
   live?: string;
+  release?: ProjectLinkItem;
   featured?: boolean;
   tier: 'flagship' | 'core' | 'extended';
 };
@@ -53,8 +60,35 @@ export const projects: Project[] = [
     tier: 'flagship',
   },
   {
-    id: 'three-body-simulation',
+    id: 'fsociety',
     number: '03',
+    title: 'FSOCIETY — Storefront & Native Android',
+    subtitle: 'Full-Stack Web Platform & 100% Rust/Makepad Android Client',
+    description:
+      'A dual-platform editorial storefront and Reality knowledge hub pairing a FastAPI/PostgreSQL backend and React/TypeScript web app with a native Android client written entirely in Rust using Makepad—with zero WebView or JS runtime.',
+    problem:
+      'Delivering a cohesive, high-craft storefront and interactive knowledge experience across both web and native Android without duplicating backend business logic or sacrificing mobile performance to a WebView shell.',
+    solution:
+      'Engineered a modular FastAPI + SQLAlchemy + Alembic + PostgreSQL API (JWT/Argon2 auth, catalog CRUD, JSON/CSV bulk import, rate limiting) serving both a React 18/Vite/GSAP/Tailwind web storefront and a multi-crate Rust + Makepad Android app with native tab-stack navigation and decimal-exact local bag/wishlist state.',
+    technologies: ['FastAPI', 'PostgreSQL', 'React', 'TypeScript', 'Rust', 'Makepad', 'GSAP', 'Tailwind CSS'],
+    category: 'Full-Stack',
+    preview: 'storefront',
+    github: 'https://github.com/jaishakj/fsociety',
+    repositories: [
+      { label: 'Web Repo', url: 'https://github.com/jaishakj/fsociety' },
+      { label: 'Android Repo', url: 'https://github.com/jaishakj/fsociety-app' },
+    ],
+    live: 'https://fsociety-63.vercel.app/',
+    release: {
+      label: 'Android APK',
+      url: 'https://github.com/jaishakj/fsociety-app/releases/tag/android-apk-v0.16',
+    },
+    featured: true,
+    tier: 'flagship',
+  },
+  {
+    id: 'three-body-simulation',
+    number: '04',
     title: 'Three-Body Gravitational Simulator',
     subtitle: 'Adaptive RKF45 Integrator with Energy Conservation Diagnostics',
     description:
@@ -72,7 +106,7 @@ export const projects: Project[] = [
   },
   {
     id: 'strange-attractor-visualiser',
-    number: '04',
+    number: '05',
     title: 'Strange Attractor 3D Visualiser',
     subtitle: 'Real-Time Non-Linear Dynamics & Chaos Phase Space',
     description:
@@ -90,7 +124,7 @@ export const projects: Project[] = [
   },
   {
     id: 'prisoners-dilemma',
-    number: '05',
+    number: '06',
     title: "Prisoner's Dilemma Tournament",
     subtitle: "Axelrod 1980 Game Theory Simulator & Strategy Engine",
     description:
@@ -108,7 +142,7 @@ export const projects: Project[] = [
   },
   {
     id: 'jobtrakt',
-    number: '06',
+    number: '07',
     title: 'JobTrakt Workspace',
     subtitle: 'Application Pipeline & Automated Follow-Up System',
     description:
@@ -126,7 +160,7 @@ export const projects: Project[] = [
   },
   {
     id: 'netflix-content-analysis',
-    number: '07',
+    number: '08',
     title: 'Netflix Catalog Intelligence Dashboard',
     subtitle: 'Historical Catalog Analytics & Production Distribution (1925–2021)',
     description:
@@ -143,7 +177,7 @@ export const projects: Project[] = [
   },
   {
     id: 'majit-frontend',
-    number: '08',
+    number: '09',
     title: 'Majit Platform Interface',
     subtitle: 'Component Architecture & Responsive Client Workspace',
     description:

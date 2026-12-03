@@ -47,7 +47,7 @@
   color: var(--md-sys-color-primary);
 }
 
-.videoFrame, .chatFrame, .attractorFrame, .orbitFrame, .gameFrame, .codeFrame, .dashboardFrame, .workflowFrame {
+.videoFrame, .chatFrame, .storefrontFrame, .attractorFrame, .orbitFrame, .gameFrame, .codeFrame, .dashboardFrame, .workflowFrame {
   width: 100%;
   min-height: 162px;
   overflow: hidden;
@@ -59,7 +59,7 @@
   backdrop-filter: blur(12px);
 }
 
-.frameTop, .chatHead, .plotLabel, .plotAxis, .orbitReadout, .gameFooter, .chartLegend, .workflowFooter {
+.frameTop, .chatHead, .plotLabel, .plotAxis, .orbitReadout, .gameFooter, .chartLegend, .workflowFooter, .storeFooter {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -70,7 +70,7 @@
 }
 
 .frameTop > span:first-child, .chatHead > span:first-child { width: 6px; height: 6px; border-radius: 50%; background: var(--md-sys-color-primary); }
-.frameTop > span:last-child, .chatHead > span:last-child, .plotLabel > span, .plotAxis > span:last-child, .orbitReadout b, .gameFooter > span, .chartLegend > span:last-child, .workflowFooter > span { color: var(--md-sys-color-primary); }
+.frameTop > span:last-child, .chatHead > span:last-child, .plotLabel > span, .plotAxis > span:last-child, .orbitReadout b, .gameFooter > span, .chartLegend > span:last-child, .workflowFooter > span, .storeFooter > span { color: var(--md-sys-color-primary); }
 
 .scene {
   position: relative;
@@ -133,10 +133,108 @@
 .workflowRows i:first-child { background: linear-gradient(90deg, color-mix(in srgb, var(--md-sys-color-primary) 56%, transparent) 0 29%, transparent 29% 34%, var(--md-sys-color-outline-variant) 34% 60%, transparent 60% 65%, var(--md-sys-color-outline-variant) 65% 84%, transparent 84%); }
 .workflowFooter { font-size: .48rem; }
 
+.storefrontSplit {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.storeWebPane,
+.storeMobilePane {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 92px;
+  padding: 8px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: var(--md-sys-shape-corner-small);
+  background: var(--md-sys-color-surface-container-high);
+}
+
+.storePaneBar,
+.storeMobileHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  font: 500 .48rem/1.2 var(--font-mono);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.storePaneBar > span:last-child,
+.storeMobileHead > span:last-child {
+  color: var(--md-sys-color-primary);
+}
+
+.storeHeroTitle {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  line-height: 1;
+  letter-spacing: .02em;
+  color: var(--md-sys-color-on-surface);
+  margin: 6px 0;
+}
+
+.storeHeroMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  font: 500 .45rem/1.2 var(--font-mono);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.storeHeroMeta > span {
+  padding: 2px 5px;
+  border: 1px solid var(--md-sys-color-outline-variant);
+  border-radius: 3px;
+}
+
+.storeMobileStack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 4px 0;
+}
+
+.storePill {
+  width: fit-content;
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--md-sys-color-primary) 18%, transparent);
+  color: var(--md-sys-color-primary);
+  font: 600 .46rem/1.2 var(--font-mono);
+}
+
+.storeSubNote {
+  font: 500 .44rem/1.2 var(--font-mono);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.storeMobileTabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  padding-top: 5px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  text-align: center;
+  font: 500 .43rem/1.2 var(--font-mono);
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.storeMobileTabs b {
+  color: var(--md-sys-color-primary);
+  font-weight: 700;
+}
+
+.storeFooter { font-size: .48rem; }
+
 @media (max-width: 520px) {
   .preview { min-height: 190px; padding: 1.1rem; }
-  .canvas, .videoFrame, .chatFrame, .attractorFrame, .orbitFrame, .gameFrame, .codeFrame, .dashboardFrame, .workflowFrame { min-height: 144px; }
+  .canvas, .videoFrame, .chatFrame, .storefrontFrame, .attractorFrame, .orbitFrame, .gameFrame, .codeFrame, .dashboardFrame, .workflowFrame { min-height: 144px; }
   .previewLabel { top: 8px; right: 8px; }
+  .storefrontSplit { grid-template-columns: 1fr; }
+  .storeWebPane, .storeMobilePane { min-height: 70px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
