@@ -81,7 +81,7 @@ export const projects: Project[] = [
     live: 'https://fsociety-63.vercel.app/',
     release: {
       label: 'Android APK',
-      url: 'https://github.com/jaishakj/fsociety-app/releases/tag/android-apk-v1.01',
+      url: 'https://github.com/jaishakj/fsociety-app/releases/latest',
     },
     featured: true,
     tier: 'flagship',
