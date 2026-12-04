@@ -16,6 +16,12 @@ import {
   Database,
   Terminal as TerminalIcon,
   MonitorSmartphone,
+  GitBranch,
+  Radio,
+  Sparkles,
+  Layers,
+  Package,
+  Cpu,
 } from 'lucide-react';
 import { GitHubIcon } from '../Contact/BrandIcons';
 
@@ -312,6 +318,74 @@ const TailwindCSS: Icon = (p: IconProps) => (
   </svg>
 );
 
+const Kotlin: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...p}>
+    <path fill="#7F52FF" d="M2 2h20L12 12l10 10H2V2z" />
+    <path fill="#C711E1" d="M2 2h10L2 12V2z" opacity="0.65" />
+  </svg>
+);
+
+const Dart: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...p}>
+    <path fill="#0175C2" d="M6 6l6-3 8 8v7l-3 3H7L3 17V9l3-3z" />
+    <path fill="#13B9FD" d="M6 6h9l5 5v7l-5-5-9-7z" />
+  </svg>
+);
+
+const Flutter: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...p}>
+    <path fill="#54C5F8" d="M14.3 2L4 12.3l3.2 3.2L20.7 2h-6.4z" />
+    <path fill="#01579B" d="M14.3 11.5L9.1 16.7l5.2 5.3h6.4l-5.2-5.3 5.2-5.2h-6.4z" />
+    <path fill="#29B6F6" d="M9.1 16.7l3.2-3.2 3.2 3.2-3.2 3.2-3.2-3.2z" />
+  </svg>
+);
+
+const Android: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="#3DDC84" {...p}>
+    <path d="M17.6 9.5l1.6-2.8c.1-.2 0-.5-.2-.6-.2-.1-.5 0-.6.2l-1.6 2.8A8.6 8.6 0 0 0 12 8c-1.8 0-3.4.4-4.8 1.1L5.6 6.3c-.1-.2-.4-.3-.6-.2-.2.1-.3.4-.2.6l1.6 2.8C4 10.9 2.4 13.3 2.1 16.2h19.8c-.3-2.9-1.9-5.3-4.3-6.7zM8.5 13.8a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8zm7 0a.9.9 0 1 1 0-1.8.9.9 0 0 1 0 1.8z" />
+  </svg>
+);
+
+const Vite: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...p}>
+    <path fill="#646CFF" d="M21.5 4.2L12.6 20.5c-.3.5-1 .5-1.3 0L2.5 4.2c-.3-.6.2-1.2.8-1.1l8.7 1.6h.1l8.6-1.6c.6-.1 1.1.5.8 1.1z" />
+    <path fill="#FFC107" d="M16.2 2.4l-6.4 1.3c-.2 0-.4.2-.4.4l-.4 6.5c0 .3.3.5.5.4l1.8-.4c.3-.1.6.2.5.5l-.5 2.7c-.1.3.2.6.5.5l1.1-.3c.3-.1.6.2.5.5l-.8 4.1c-.1.4.4.6.7.3l.1-.2 5.4-10.7c.2-.4-.1-.8-.5-.7l-1.9.4c-.3.1-.6-.2-.5-.5l1.2-4.3c.1-.3-.2-.6-.5-.5z" />
+  </svg>
+);
+
+const NextJS: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...p}>
+    <circle cx="12" cy="12" r="10" fill="currentColor" />
+    <path stroke="var(--color-surface)" strokeWidth="1.7" strokeLinecap="round" d="M8.5 16V8.5l8.8 10.5M15.5 8.5v4.8" fill="none" />
+  </svg>
+);
+
+const Redis: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" {...p}>
+    <path fill="#DC382D" d="M12 3l9 4-9 4-9-4 9-4zm-9 8l9 4 9-4v3l-9 4-9-4v-3zm0 5l9 4 9-4v3l-9 4-9-4v-3z" />
+  </svg>
+);
+
+const ThreeJS: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" {...p}>
+    <path d="M4 19L12 4l8 15H4z" />
+    <path d="M8 19l4-7.5L16 19M10 11.5h4" />
+  </svg>
+);
+
+const Prisma: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" {...p}>
+    <path d="M12 2.5L4.5 15.8l5.3 5.7L19.5 18 12 2.5z" />
+    <path d="M12 2.5L9.8 21.5" />
+  </svg>
+);
+
+const Streamlit: Icon = (p: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="#FF4B4B" {...p}>
+    <path d="M12 4l9 5.5-4 8.5H7L3 9.5 12 4z" />
+  </svg>
+);
+
 /* ---------- Generic concept icons (no real "brand" exists) ---------- */
 
 const SQLIcon: Icon = Database;
@@ -325,6 +399,12 @@ const StatisticalAnalysisIcon: Icon = BarChart3;
 const RestApiIcon: Icon = Table2;
 const FrontendDevIcon: Icon = MonitorSmartphone;
 const ShellCommandsIcon: Icon = TerminalIcon;
+const GitIcon: Icon = GitBranch;
+const WebSocketsIcon: Icon = Radio;
+const RAGIcon: Icon = Sparkles;
+const LayersIcon: Icon = Layers;
+const PackageIcon: Icon = Package;
+const CpuIcon: Icon = Cpu;
 
 /* ---------- lookup ---------- */
 
@@ -332,6 +412,8 @@ export const techIcons: Record<string, Icon> = {
   Python,
   Java,
   JavaScript,
+  Kotlin,
+  Dart,
   'HTML/CSS': HTML5,
   SQL: SQLIcon,
   TensorFlow,
@@ -339,22 +421,41 @@ export const techIcons: Record<string, Icon> = {
   PyTorch,
   NLP: NLPIcon,
   'Computer Vision': ComputerVisionIcon,
+  MediaPipe: ComputerVisionIcon,
+  'Hugging Face': Sparkles,
+  LangChain: Workflow,
+  RAG: RAGIcon,
+  Pinecone: Database,
   LLM: LLMIcon,
   'Prompt Engineering': PromptEngineeringIcon,
   'AI Automation': AIAutomationIcon,
   Pandas,
   NumPy,
   'Data Analysis': DataAnalysisIcon,
+  Streamlit,
+  Recharts: BarChart3,
   MATLAB: Matlab,
   Jupyter,
   'React.js': React,
   React,
+  'Next.js': NextJS,
+  Vite,
   FastAPI,
   Rust,
   'Tailwind CSS': TailwindCSS,
+  GSAP: Sparkles,
+  'Three.js': ThreeJS,
+  Flutter,
+  Android,
+  Makepad: CpuIcon,
+  'Jetpack Compose': LayersIcon,
   'REST API': RestApiIcon,
+  WebSockets: WebSocketsIcon,
   Docker,
   GitHub: GitHubIcon,
+  Git: GitIcon,
+  'GitHub Actions': Workflow,
+  Cargo: PackageIcon,
   'Frontend Dev': FrontendDevIcon,
   'Node.js': NodeJS,
   'Express.js': ExpressJS,
@@ -368,6 +469,10 @@ export const techIcons: Record<string, Icon> = {
   Cursor,
   PostgreSQL,
   MySQL,
+  SQLite: Database,
+  Redis,
+  SQLAlchemy: Database,
+  Prisma,
   Excel,
   Tableau,
   'Statistical Analysis': StatisticalAnalysisIcon,
