@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import QRCode from 'qrcode';
 import {
   ArrowLeft,
   ArrowUpRight,
   Check,
   Coffee,
   Copy,
+  CreditCard,
   ExternalLink,
   Heart,
   HelpCircle,
+  Lock,
   Mail,
   MoreHorizontal,
   Share2,
+  Smartphone,
   Sparkles,
   Trash2,
   Video,
@@ -49,8 +53,33 @@ const MAX_MESSAGE_LEN = 280;
 const SUPPORTERS_STORAGE_KEY = 'jaishak_coffee_supporters_v1';
 const POST_LIKES_STORAGE_KEY = 'jaishak_coffee_post_likes_v1';
 
-// Replace with your real UPI ID or external Buy Me a Coffee link when ready.
+// Your verified Google Pay UPI ID & payee name (pulled from GitHub).
 const OWNER_UPI_ID = 'jaishak1219@okicici';
+const OWNER_PAYEE_NAME = 'Jaishak J';
+const USD_TO_INR_RATE = 84;
+
+// Optional: paste a hosted Stripe Payment Link / Razorpay.me URL here to enable Card / Link checkout.
+// (Never collect raw card numbers directly in a static frontend.)
+const EXTERNAL_CARD_PAYMENT_LINK = '';
+
+const UPI_APPS = [
+  { id: 'gpay', name: 'Google Pay', scheme: 'tez://upi/pay', color: '#4285F4' },
+  { id: 'phonepe', name: 'PhonePe', scheme: 'phonepe://pay', color: '#5F259F' },
+  { id: 'paytm', name: 'Paytm', scheme: 'paytmmp://pay', color: '#00BAF2' },
+  { id: 'bhim', name: 'Any UPI App', scheme: 'upi://pay', color: '#F56E0F' },
+] as const;
+
+function buildUpiUrl(scheme: string, amountInr: number, note: string): string {
+  const safeNote = note.replace(/[^a-zA-Z0-9 ]/g, '').trim().slice(0, 48) || 'Coffee support for Jaishak';
+  const params = new URLSearchParams({
+    pa: OWNER_UPI_ID,
+    pn: OWNER_PAYEE_NAME,
+    am: amountInr.toFixed(2),
+    cu: 'INR',
+    tn: safeNote,
+  });
+  return `${scheme}?${params.toString()}`;
+}
 
 function formatMoney(amount: number, currency: Currency): string {
   return `${CURRENCY_SYMBOL[currency]}${amount.toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US')}`;
@@ -92,6 +121,7 @@ export function CoffeePage() {
   const [infoTip, setInfoTip] = useState<'support' | 'monthly' | null>(null);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
   const [checkoutDone, setCheckoutDone] = useState<boolean>(false);
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [toast, setToast] = useState<string | null>(null);
 
   // Persisted supporters list
@@ -171,7 +201,40 @@ export function CoffeePage() {
   }, [count, customCount]);
 
   const totalAmount = effectiveCount * PRICE_PER_COFFEE[currency];
+  const amountInInr = currency === 'INR' ? totalAmount : totalAmount * USD_TO_INR_RATE;
   const totalCoffees = supporters.reduce((acc, item) => acc + item.count, 0);
+
+  const upiNote = useMemo(() => {
+    const label = `${effectiveCount} coffee${effectiveCount > 1 ? 's' : ''}`;
+    const from = name.trim() ? ` from ${name.trim()}` : '';
+    return `${label}${from}`;
+  }, [effectiveCount, name]);
+
+  const universalUpiUrl = useMemo(
+    () => buildUpiUrl('upi://pay', amountInInr, upiNote),
+    [amountInInr, upiNote]
+  );
+
+  // Generate crisp client-side UPI QR code whenever the modal is open
+  useEffect(() => {
+    if (!modalOpen || checkoutDone) return;
+    let active = true;
+    QRCode.toDataURL(universalUpiUrl, {
+      width: 312,
+      margin: 1,
+      color: { dark: '#0D0D11', light: '#FFFFFF' },
+      errorCorrectionLevel: 'M',
+    })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (active) setQrDataUrl('');
+      });
+    return () => {
+      active = false;
+    };
+  }, [modalOpen, checkoutDone, universalUpiUrl]);
 
   const postCategories = useMemo(
     () => ['All', ...Array.from(new Set(projects.map((p) => p.category)))],
@@ -773,7 +836,7 @@ export function CoffeePage() {
         )}
       </div>
 
-      {/* Confirmation / Checkout Modal */}
+      {/* Confirmation / Direct UPI Checkout Modal */}
       {modalOpen && (
         <div
           className={styles.modalBackdrop}
@@ -785,12 +848,19 @@ export function CoffeePage() {
           }}
         >
           <div className={styles.modal}>
+            <div className={styles.modalAvatarWrap}>
+              <img
+                src="/assets/anime2.png"
+                alt="Jaishak J"
+                className={styles.modalAvatar}
+                width={68}
+                height={68}
+              />
+            </div>
+
             {!checkoutDone ? (
               <>
                 <div className={styles.modalHeader}>
-                  <h2 id="checkout-title" className={styles.modalTitle}>
-                    Complete your support
-                  </h2>
                   <button
                     type="button"
                     className={styles.modalClose}
@@ -799,54 +869,125 @@ export function CoffeePage() {
                   >
                     <X size={16} aria-hidden="true" />
                   </button>
+                  <h2 id="checkout-title" className={styles.modalTitle}>
+                    Support {OWNER_PAYEE_NAME}
+                  </h2>
+                  <p className={styles.modalSub}>
+                    You&apos;ll pay{' '}
+                    <strong>
+                      {formatMoney(totalAmount, currency)}
+                      {monthly ? ' / month' : ''}
+                    </strong>
+                    {currency === 'USD' && ` (≈ ₹${amountInInr.toLocaleString('en-IN')} via UPI)`}
+                  </p>
+                </div>
+
+                {/* Primary Direct UPI Launch Button */}
+                <a
+                  href={universalUpiUrl}
+                  className={styles.upiPrimaryBtn}
+                  onClick={() => showToast(`Opening UPI app for ₹${amountInInr.toLocaleString('en-IN')}…`)}
+                >
+                  <Smartphone size={17} aria-hidden="true" />
+                  Pay ₹{amountInInr.toLocaleString('en-IN')} securely with UPI
+                </a>
+
+                {EXTERNAL_CARD_PAYMENT_LINK && (
+                  <a
+                    href={EXTERNAL_CARD_PAYMENT_LINK}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.cardLinkBtn}
+                  >
+                    <CreditCard size={15} aria-hidden="true" />
+                    Pay with Card / Link
+                    <ExternalLink size={13} aria-hidden="true" />
+                  </a>
+                )}
+
+                <div className={styles.modalDivider}>OR CHOOSE YOUR UPI APP</div>
+
+                {/* Preferred App Direct Deep Links */}
+                <div className={styles.appGrid}>
+                  {UPI_APPS.map((app) => (
+                    <a
+                      key={app.id}
+                      href={buildUpiUrl(app.scheme, amountInInr, upiNote)}
+                      className={styles.appBtn}
+                      onClick={() => showToast(`Launching ${app.name}…`)}
+                    >
+                      <span className={styles.appBtnLabel}>
+                        <span
+                          className={styles.appBtnDot}
+                          style={{ backgroundColor: app.color }}
+                          aria-hidden="true"
+                        />
+                        {app.name}
+                      </span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </a>
+                  ))}
+                </div>
+
+                {/* Scannable Client-Side QR Code + Copy UPI */}
+                <div className={styles.qrSection}>
+                  {qrDataUrl && (
+                    <div className={styles.qrFrame}>
+                      <img
+                        src={qrDataUrl}
+                        alt={`UPI QR code to pay ₹${amountInInr} to ${OWNER_UPI_ID}`}
+                        className={styles.qrImage}
+                        width={156}
+                        height={156}
+                      />
+                    </div>
+                  )}
+                  <span className={styles.qrCaption}>
+                    Scan with any UPI app on desktop · ₹{amountInInr.toFixed(2)} pre-filled
+                  </span>
+                  <div className={styles.upiRow}>
+                    <span>{OWNER_UPI_ID}</span>
+                    <button
+                      type="button"
+                      className={styles.inlineAction}
+                      onClick={() => handleCopyLink(OWNER_UPI_ID, 'UPI ID copied')}
+                    >
+                      <Copy size={13} aria-hidden="true" />
+                      Copy
+                    </button>
+                  </div>
                 </div>
 
                 <div className={styles.summaryBox}>
                   <div className={styles.summaryRow}>
                     <span className={styles.summaryLabel}>COFFEES</span>
                     <span className={styles.summaryValue}>
-                      {effectiveCount} × {formatMoney(PRICE_PER_COFFEE[currency], currency)}
+                      {effectiveCount} {monthly ? '(monthly pledge)' : '(one-time)'}
                     </span>
-                  </div>
-                  <div className={styles.summaryRow}>
-                    <span className={styles.summaryLabel}>FREQUENCY</span>
-                    <span className={styles.summaryValue}>{monthly ? 'Monthly' : 'One-time'}</span>
                   </div>
                   <div className={styles.summaryRow}>
                     <span className={styles.summaryLabel}>FROM</span>
                     <span className={styles.summaryValue}>{name.trim() || 'Someone'}</span>
                   </div>
-                  <div className={styles.summaryRow}>
-                    <span className={styles.summaryLabel}>TOTAL</span>
-                    <span className={styles.summaryValue}>
-                      {formatMoney(totalAmount, currency)}
-                      {monthly ? ' / mo' : ''}
-                    </span>
-                  </div>
                 </div>
 
-                <div className={styles.upiRow}>
-                  <span>UPI: {OWNER_UPI_ID}</span>
-                  <button
-                    type="button"
-                    className={styles.inlineAction}
-                    onClick={() => handleCopyLink(OWNER_UPI_ID, 'UPI ID copied')}
-                  >
-                    <Copy size={13} aria-hidden="true" />
-                    Copy
-                  </button>
+                <div className={styles.securityRow}>
+                  <Lock size={12} className={styles.securityIcon} aria-hidden="true" />
+                  <span>Direct UPI transfer · Zero card data collected here</span>
                 </div>
-
-                <p className={styles.demoNotice}>
-                  Demo checkout: no real payment is processed in-browser. Confirming saves your
-                  supporter note locally in Recent supporters.
-                </p>
 
                 <div className={styles.modalActions}>
-                  <button type="button" className={styles.supportBtn} onClick={handleConfirmSupport}>
-                    <Sparkles size={16} aria-hidden="true" />
-                    Confirm &amp; Leave Note
+                  <button
+                    type="button"
+                    className={styles.secondaryConfirmBtn}
+                    onClick={handleConfirmSupport}
+                  >
+                    <Sparkles size={15} aria-hidden="true" />
+                    I&apos;ve paid — Leave my note
                   </button>
+                  <p className={styles.demoNotice}>
+                    Supporter notes are saved locally in your browser.
+                  </p>
                 </div>
               </>
             ) : (
