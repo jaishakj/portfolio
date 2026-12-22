@@ -39,7 +39,9 @@
 .title {
   font-family: var(--font-display);
   font-weight: 400;
-  letter-spacing: -0.015em;
+  line-height: 1.14;
+  letter-spacing: 0.02em;
+  word-spacing: 0.06em;
   color: var(--color-ink);
 }
 

@@ -234,9 +234,11 @@
 
 .name {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  line-height: 1.05;
-  letter-spacing: -0.015em;
+  font-weight: 400;
+  font-size: clamp(1.45rem, 3vw, 1.9rem);
+  line-height: 1.16;
+  letter-spacing: 0.025em;
+  word-spacing: 0.05em;
   color: var(--color-ink);
   text-transform: uppercase;
 }
@@ -343,9 +345,11 @@
 
 .cardTitle {
   font-family: var(--font-display);
-  font-size: clamp(1.3rem, 2.4vw, 1.55rem);
-  letter-spacing: -0.01em;
-  line-height: 1.1;
+  font-weight: 400;
+  font-size: clamp(1.15rem, 2vw, 1.35rem);
+  letter-spacing: 0.02em;
+  word-spacing: 0.04em;
+  line-height: 1.22;
   color: var(--color-ink);
 }
 
@@ -914,10 +918,12 @@
 
 .postTitle {
   font-family: var(--font-display);
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
+  font-weight: 400;
+  font-size: 1.15rem;
+  letter-spacing: 0.02em;
+  word-spacing: 0.04em;
   color: var(--color-ink);
-  line-height: 1.15;
+  line-height: 1.26;
 }
 
 .postExcerpt {
@@ -1008,9 +1014,12 @@
 
 .modalTitle {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-weight: 400;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  word-spacing: 0.04em;
   color: var(--color-ink);
-  line-height: 1.1;
+  line-height: 1.2;
 }
 
 .modalSub {

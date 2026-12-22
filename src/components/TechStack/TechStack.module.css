@@ -35,10 +35,12 @@
 
 .domainTitle {
   font-family: var(--font-display);
-  font-size: 1.15rem;
+  font-size: 1rem;
   font-weight: 400;
+  line-height: 1.24;
   color: var(--color-ink);
-  letter-spacing: -0.01em;
+  letter-spacing: 0.02em;
+  word-spacing: 0.04em;
   margin: 0;
 }
 
