@@ -12,6 +12,7 @@ export function Footer() {
       </div>
       <div className={styles.links}>
         <a href="#home">Back to top ↑</a>
+        <a href="#coffee">Buy me a coffee ↗</a>
         <a href="#resume">Résumé ↗</a>
       </div>
     </footer>

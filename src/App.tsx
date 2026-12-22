@@ -13,6 +13,7 @@ import { Contact } from './components/Contact/Contact';
 import { Footer } from './components/Footer/Footer';
 import { CustomCursor } from './components/CustomCursor/CustomCursor';
 import { ResumePage } from './components/ResumePage/ResumePage';
+import { CoffeePage } from './components/CoffeePage/CoffeePage';
 import { StretchyFooter } from './components/StretchyFooter';
 import { useLenis } from './hooks/useLenis';
 
@@ -29,18 +30,29 @@ const STRETCHY_FOOTER_COLORS = [
 function App() {
   const [loading, setLoading] = useState(true);
   const [logoRevealed, setLogoRevealed] = useState(false);
-  const [isResume, setIsResume] = useState(() => window.location.hash === '#resume');
+  const [activeView, setActiveView] = useState<'home' | 'resume' | 'coffee'>(() => {
+    if (window.location.hash === '#resume') return 'resume';
+    if (window.location.hash === '#coffee') return 'coffee';
+    return 'home';
+  });
   useLenis();
 
   useEffect(() => {
-    const syncView = () => setIsResume(window.location.hash === '#resume');
+    const syncView = () => {
+      if (window.location.hash === '#resume') setActiveView('resume');
+      else if (window.location.hash === '#coffee') setActiveView('coffee');
+      else setActiveView('home');
+    };
     window.addEventListener('hashchange', syncView);
     return () => window.removeEventListener('hashchange', syncView);
   }, []);
 
   useEffect(() => {
-    if (isResume) window.scrollTo(0, 0);
-  }, [isResume]);
+    if (activeView === 'resume' || activeView === 'coffee') window.scrollTo(0, 0);
+  }, [activeView]);
+
+  const skipTarget =
+    activeView === 'resume' ? '#resume-content' : activeView === 'coffee' ? '#coffee-content' : '#main';
 
   return (
     <>
@@ -49,14 +61,16 @@ function App() {
       )}
       <div className="grain" />
       <CustomCursor />
-      <a href={isResume ? '#resume-content' : '#main'} className="skip-link">
+      <a href={skipTarget} className="skip-link">
         Skip to content
       </a>
 
       <Navbar logoRevealed={logoRevealed} />
 
-      {isResume ? (
+      {activeView === 'resume' ? (
         <ResumePage />
+      ) : activeView === 'coffee' ? (
+        <CoffeePage />
       ) : (
         <>
           <div data-stretchy-page>

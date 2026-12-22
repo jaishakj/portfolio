@@ -1,0 +1,884 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowUpRight,
+  Check,
+  Coffee,
+  Copy,
+  ExternalLink,
+  Heart,
+  HelpCircle,
+  Mail,
+  MoreHorizontal,
+  Share2,
+  Sparkles,
+  Trash2,
+  Video,
+  X,
+} from 'lucide-react';
+import { projects } from '../../data/projects';
+import { GitHubIcon, LinkedInIcon } from '../Contact/BrandIcons';
+import styles from './CoffeePage.module.css';
+
+type Currency = 'INR' | 'USD';
+
+type Supporter = {
+  id: string;
+  name: string;
+  count: number;
+  amount: number;
+  currency: Currency;
+  monthly: boolean;
+  message: string;
+  videoUrl?: string;
+  createdAt: number;
+  likes: number;
+  likedByMe?: boolean;
+};
+
+const PRESET_COUNTS = [1, 3, 5, 10, 20] as const;
+const PRICE_PER_COFFEE: Record<Currency, number> = {
+  INR: 280,
+  USD: 5,
+};
+const CURRENCY_SYMBOL: Record<Currency, string> = {
+  INR: '₹',
+  USD: '$',
+};
+const MAX_MESSAGE_LEN = 280;
+const SUPPORTERS_STORAGE_KEY = 'jaishak_coffee_supporters_v1';
+const POST_LIKES_STORAGE_KEY = 'jaishak_coffee_post_likes_v1';
+
+// Replace with your real UPI ID or external Buy Me a Coffee link when ready.
+const OWNER_UPI_ID = 'jaishak.dev@upi';
+
+function formatMoney(amount: number, currency: Currency): string {
+  return `${CURRENCY_SYMBOL[currency]}${amount.toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US')}`;
+}
+
+function formatRelativeTime(timestamp: number): string {
+  const diffSec = Math.max(1, Math.floor((Date.now() - timestamp) / 1000));
+  if (diffSec < 60) return 'just now';
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m ago`;
+  const diffHr = Math.floor(diffMin / 60);
+  if (diffHr < 24) return `${diffHr}h ago`;
+  const diffDay = Math.floor(diffHr / 24);
+  return `${diffDay}d ago`;
+}
+
+function isValidUrl(value: string): boolean {
+  try {
+    const u = new URL(value);
+    return u.protocol === 'https:' || u.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+export function CoffeePage() {
+  const [activeTab, setActiveTab] = useState<'home' | 'posts'>('home');
+  const [currency, setCurrency] = useState<Currency>('INR');
+  const [count, setCount] = useState<number>(1);
+  const [customCount, setCustomCount] = useState<string>('');
+  const [name, setName] = useState<string>('');
+  const [message, setMessage] = useState<string>('');
+  const [showVideoInput, setShowVideoInput] = useState<boolean>(false);
+  const [videoUrl, setVideoUrl] = useState<string>('');
+  const [monthly, setMonthly] = useState<boolean>(false);
+
+  // Interactive popovers / menus / modal
+  const [menuOpen, setMenuOpen] = useState<boolean>(false);
+  const [infoTip, setInfoTip] = useState<'support' | 'monthly' | null>(null);
+  const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [checkoutDone, setCheckoutDone] = useState<boolean>(false);
+  const [toast, setToast] = useState<string | null>(null);
+
+  // Persisted supporters list
+  const [supporters, setSupporters] = useState<Supporter[]>(() => {
+    try {
+      const raw = localStorage.getItem(SUPPORTERS_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Supporter[]) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Posts tab state
+  const [postFilter, setPostFilter] = useState<string>('All');
+  const [likedPosts, setLikedPosts] = useState<Record<string, boolean>>(() => {
+    try {
+      const raw = localStorage.getItem(POST_LIKES_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as Record<string, boolean>) : {};
+    } catch {
+      return {};
+    }
+  });
+
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  const showToast = (text: string) => {
+    setToast(text);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 2600);
+  };
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SUPPORTERS_STORAGE_KEY, JSON.stringify(supporters));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [supporters]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(POST_LIKES_STORAGE_KEY, JSON.stringify(likedPosts));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [likedPosts]);
+
+  // Close menus/tooltips/modal on Escape or outside click
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        setInfoTip(null);
+        if (modalOpen) setModalOpen(false);
+      }
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+    };
+  }, [modalOpen]);
+
+  const effectiveCount = useMemo(() => {
+    const parsed = parseInt(customCount, 10);
+    if (customCount.trim() !== '' && !Number.isNaN(parsed)) {
+      return Math.min(100, Math.max(1, parsed));
+    }
+    return count;
+  }, [count, customCount]);
+
+  const totalAmount = effectiveCount * PRICE_PER_COFFEE[currency];
+  const totalCoffees = supporters.reduce((acc, item) => acc + item.count, 0);
+
+  const postCategories = useMemo(
+    () => ['All', ...Array.from(new Set(projects.map((p) => p.category)))],
+    []
+  );
+
+  const filteredPosts = useMemo(
+    () => (postFilter === 'All' ? projects : projects.filter((p) => p.category === postFilter)),
+    [postFilter]
+  );
+
+  const handleCopyLink = async (url = window.location.href, label = 'Link copied to clipboard') => {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(label);
+    } catch {
+      showToast('Copy failed — copy URL from address bar');
+    }
+    setMenuOpen(false);
+  };
+
+  const handleShare = async (title = 'Buy Jaishak J a coffee', url = window.location.href) => {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, url });
+        return;
+      } catch {
+        // User cancelled or share unavailable — fallback to copy
+      }
+    }
+    handleCopyLink(url, 'Page link copied to clipboard');
+  };
+
+  const handleOpenSupport = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmedVideo = videoUrl.trim();
+    if (showVideoInput && trimmedVideo && !isValidUrl(trimmedVideo)) {
+      showToast('Enter a valid http(s) video URL or clear it');
+      return;
+    }
+    setCheckoutDone(false);
+    setModalOpen(true);
+  };
+
+  const handleConfirmSupport = () => {
+    const entry: Supporter = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      name: name.trim() || 'Someone',
+      count: effectiveCount,
+      amount: totalAmount,
+      currency,
+      monthly,
+      message: message.trim(),
+      videoUrl: showVideoInput && videoUrl.trim() && isValidUrl(videoUrl.trim())
+        ? videoUrl.trim()
+        : undefined,
+      createdAt: Date.now(),
+      likes: 0,
+    };
+
+    setSupporters((prev) => [entry, ...prev]);
+    setCheckoutDone(true);
+    setName('');
+    setMessage('');
+    setVideoUrl('');
+    setShowVideoInput(false);
+    setCustomCount('');
+    showToast(`Thank you for ${effectiveCount} coffee${effectiveCount > 1 ? 's' : ''}!`);
+  };
+
+  const toggleSupporterLike = (id: string) => {
+    setSupporters((prev) =>
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextLiked = !item.likedByMe;
+        return {
+          ...item,
+          likedByMe: nextLiked,
+          likes: Math.max(0, item.likes + (nextLiked ? 1 : -1)),
+        };
+      })
+    );
+  };
+
+  const removeSupporter = (id: string) => {
+    setSupporters((prev) => prev.filter((item) => item.id !== id));
+    showToast('Supporter note removed');
+  };
+
+  const togglePostLike = (id: string) => {
+    setLikedPosts((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  return (
+    <main id="coffee-content" className={styles.page}>
+      <div className={styles.container}>
+        {/* Top bar */}
+        <div className={styles.topBar}>
+          <a href="#home" className={styles.backLink} data-cursor-hover>
+            <ArrowLeft size={14} aria-hidden="true" />
+            Portfolio
+          </a>
+
+          <div className={styles.currencySwitch} role="group" aria-label="Currency selector">
+            {(['INR', 'USD'] as Currency[]).map((code) => (
+              <button
+                key={code}
+                type="button"
+                className={`${styles.currencyBtn} ${currency === code ? styles.currencyBtnActive : ''}`}
+                aria-pressed={currency === code}
+                onClick={() => setCurrency(code)}
+              >
+                {CURRENCY_SYMBOL[code]} {code}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Profile Header Card */}
+        <section className={styles.profileCard} aria-label="Creator profile">
+          <div className={styles.banner}>
+            <div className={styles.bannerGrid} aria-hidden="true" />
+            <span className={styles.bannerTag}>SUPPORT // OPEN SOURCE &amp; AI</span>
+          </div>
+
+          <div className={styles.profileBody}>
+            <div className={styles.profileActions}>
+              <div className={styles.menuWrap} ref={menuRef}>
+                <button
+                  type="button"
+                  className={styles.iconAction}
+                  aria-label="More options"
+                  aria-expanded={menuOpen}
+                  aria-haspopup="menu"
+                  onClick={() => setMenuOpen((v) => !v)}
+                >
+                  <MoreHorizontal size={18} aria-hidden="true" />
+                </button>
+                {menuOpen && (
+                  <div className={styles.dropdownMenu} role="menu">
+                    <button
+                      type="button"
+                      className={styles.menuItem}
+                      role="menuitem"
+                      onClick={() => handleCopyLink()}
+                    >
+                      <Copy size={14} aria-hidden="true" />
+                      Copy page link
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.menuItem}
+                      role="menuitem"
+                      onClick={() => handleCopyLink(OWNER_UPI_ID, 'UPI ID copied')}
+                    >
+                      <Coffee size={14} aria-hidden="true" />
+                      Copy UPI ID
+                    </button>
+                    <a
+                      href="mailto:jaishak.dev@gmail.com"
+                      className={styles.menuItem}
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <Mail size={14} aria-hidden="true" />
+                      Email Jaishak
+                    </a>
+                    <a
+                      href="https://github.com/jaishakj"
+                      target="_blank"
+                      rel="noreferrer"
+                      className={styles.menuItem}
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <GitHubIcon width={14} height={14} />
+                      View GitHub
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className={styles.iconAction}
+                aria-label="Share this page"
+                onClick={() => handleShare()}
+              >
+                <Share2 size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className={styles.avatarWrap}>
+              <img
+                src="/assets/anime2.png"
+                alt="Jaishak J avatar"
+                className={styles.avatar}
+                width={96}
+                height={96}
+              />
+            </div>
+
+            <div className={styles.nameRow}>
+              <h1 className={styles.name}>Jaishak J</h1>
+              <span className={styles.badgeDot} title="Verified creator" aria-label="Verified creator">
+                <Coffee size={13} aria-hidden="true" />
+              </span>
+            </div>
+            <p className={styles.subtitle}>@jaishakj · AI Engineering &amp; Creative Systems</p>
+          </div>
+
+          <div className={styles.tabs} role="tablist" aria-label="Page sections">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'home'}
+              className={`${styles.tab} ${activeTab === 'home' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('home')}
+            >
+              Home
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'posts'}
+              className={`${styles.tab} ${activeTab === 'posts' ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab('posts')}
+            >
+              Posts
+              <span className={styles.tabCount}>{projects.length}</span>
+            </button>
+          </div>
+        </section>
+
+        {activeTab === 'home' ? (
+          <>
+            {/* Buy a Coffee Form Card */}
+            <form className={styles.card} onSubmit={handleOpenSupport}>
+              <div className={styles.cardHeader}>
+                <div className={styles.cardTitleRow}>
+                  <h2 className={styles.cardTitle}>Buy Jaishak J a coffee</h2>
+                  <div className={styles.tooltipWrap}>
+                    <button
+                      type="button"
+                      className={styles.infoBtn}
+                      aria-label="What does buying a coffee support?"
+                      aria-expanded={infoTip === 'support'}
+                      onClick={() => setInfoTip((t) => (t === 'support' ? null : 'support'))}
+                    >
+                      <HelpCircle size={13} aria-hidden="true" />
+                    </button>
+                    {infoTip === 'support' && (
+                      <div className={styles.tooltipPopover} role="tooltip">
+                        Support goes directly toward server hosting, GPU inference experiments,
+                        and open-source AI &amp; simulation projects.
+                      </div>
+                    )}
+                  </div>
+                </div>
+                {totalCoffees > 0 && (
+                  <span className={styles.coffeeCountBadge}>
+                    <Coffee size={12} aria-hidden="true" />
+                    {totalCoffees} received
+                  </span>
+                )}
+              </div>
+
+              {/* Coffee Count Selector */}
+              <div className={styles.selectorBox}>
+                <div className={styles.coffeeBrand}>
+                  <span className={styles.coffeeCup} aria-hidden="true">
+                    <Coffee size={18} />
+                  </span>
+                  <span>×</span>
+                </div>
+
+                <div className={styles.amountGroup} role="group" aria-label="Number of coffees">
+                  {PRESET_COUNTS.map((preset) => {
+                    const isActive = customCount.trim() === '' && count === preset;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        className={`${styles.amountPill} ${isActive ? styles.amountPillActive : ''}`}
+                        aria-pressed={isActive}
+                        onClick={() => {
+                          setCount(preset);
+                          setCustomCount('');
+                        }}
+                      >
+                        {preset}
+                      </button>
+                    );
+                  })}
+                  <input
+                    type="number"
+                    min={1}
+                    max={100}
+                    inputMode="numeric"
+                    aria-label="Custom number of coffees"
+                    placeholder="+"
+                    value={customCount}
+                    onChange={(e) => setCustomCount(e.target.value)}
+                    className={styles.customInput}
+                  />
+                </div>
+              </div>
+
+              {/* Supporter Name */}
+              <div className={styles.field}>
+                <input
+                  type="text"
+                  maxLength={60}
+                  placeholder="Name or @yoursocial"
+                  aria-label="Name or social handle"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className={styles.input}
+                />
+              </div>
+
+              {/* Message Textarea + Video Toggle */}
+              <div className={styles.field}>
+                <textarea
+                  maxLength={MAX_MESSAGE_LEN}
+                  placeholder="Say something nice..."
+                  aria-label="Support message"
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className={styles.textarea}
+                />
+                <div className={styles.textareaFooter}>
+                  <span className={styles.charCount}>
+                    {message.length}/{MAX_MESSAGE_LEN}
+                  </span>
+                  <button
+                    type="button"
+                    className={`${styles.videoToggleBtn} ${showVideoInput ? styles.videoToggleBtnActive : ''}`}
+                    aria-label={showVideoInput ? 'Hide video message link' : 'Attach a video message link'}
+                    aria-pressed={showVideoInput}
+                    title="Attach a video message link"
+                    onClick={() => setShowVideoInput((v) => !v)}
+                  >
+                    <Video size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              {showVideoInput && (
+                <div className={styles.videoFieldRow}>
+                  <input
+                    type="url"
+                    placeholder="Paste a video note URL (Loom, YouTube, etc.)"
+                    aria-label="Video message URL"
+                    value={videoUrl}
+                    onChange={(e) => setVideoUrl(e.target.value)}
+                    className={styles.input}
+                  />
+                  <button
+                    type="button"
+                    className={styles.clearBtn}
+                    aria-label="Remove video link"
+                    onClick={() => {
+                      setVideoUrl('');
+                      setShowVideoInput(false);
+                    }}
+                  >
+                    <X size={15} aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+
+              {/* Monthly Toggle */}
+              <div className={styles.monthlyRow}>
+                <label className={styles.checkboxLabel}>
+                  <input
+                    type="checkbox"
+                    checked={monthly}
+                    onChange={(e) => setMonthly(e.target.checked)}
+                    className={styles.checkbox}
+                  />
+                  Make this monthly
+                </label>
+                <div className={styles.tooltipWrap}>
+                  <button
+                    type="button"
+                    className={styles.infoBtn}
+                    aria-label="About monthly support"
+                    aria-expanded={infoTip === 'monthly'}
+                    onClick={() => setInfoTip((t) => (t === 'monthly' ? null : 'monthly'))}
+                  >
+                    <HelpCircle size={13} aria-hidden="true" />
+                  </button>
+                  {infoTip === 'monthly' && (
+                    <div className={styles.tooltipPopover} role="tooltip">
+                      Mark your pledge as monthly to support ongoing open-source work every month.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Submit Button */}
+              <button type="submit" className={styles.supportBtn} data-cursor-hover>
+                Support {formatMoney(totalAmount, currency)}
+                {monthly ? ' / month' : ''}
+              </button>
+              <p className={styles.unitHint}>
+                {formatMoney(PRICE_PER_COFFEE[currency], currency)} per coffee · {effectiveCount} selected
+              </p>
+            </form>
+
+            {/* Recent Supporters Card */}
+            <section className={styles.card} aria-labelledby="supporters-heading">
+              <div className={styles.cardHeader}>
+                <h2 id="supporters-heading" className={styles.cardTitle}>
+                  Recent supporters
+                </h2>
+                {supporters.length > 0 && (
+                  <span className={styles.supporterMeta}>{supporters.length} total</span>
+                )}
+              </div>
+
+              {supporters.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <Heart size={20} fill="currentColor" className={styles.emptyHeart} aria-hidden="true" />
+                  <p className={styles.emptyText}>Be the first one to support Jaishak J.</p>
+                </div>
+              ) : (
+                <div className={styles.supporterList}>
+                  {supporters.map((item) => (
+                    <article key={item.id} className={styles.supporterItem}>
+                      <div className={styles.supporterAvatar} aria-hidden="true">
+                        {item.name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className={styles.supporterBody}>
+                        <div className={styles.supporterTop}>
+                          <span className={styles.supporterName}>{item.name}</span>
+                          <span className={styles.supporterMeta}>
+                            bought {item.count} coffee{item.count > 1 ? 's' : ''} ·{' '}
+                            {formatMoney(item.amount, item.currency)}
+                          </span>
+                          {item.monthly && <span className={styles.monthlyTag}>Monthly</span>}
+                          <span className={styles.supporterMeta}>· {formatRelativeTime(item.createdAt)}</span>
+                        </div>
+                        {item.message && <p className={styles.supporterMsg}>{item.message}</p>}
+                        <div className={styles.supporterActions}>
+                          <button
+                            type="button"
+                            className={`${styles.inlineAction} ${item.likedByMe ? styles.inlineActionLiked : ''}`}
+                            aria-pressed={Boolean(item.likedByMe)}
+                            onClick={() => toggleSupporterLike(item.id)}
+                          >
+                            <Heart
+                              size={13}
+                              fill={item.likedByMe ? 'currentColor' : 'none'}
+                              aria-hidden="true"
+                            />
+                            {item.likes > 0 ? item.likes : 'Heart'}
+                          </button>
+                          {item.videoUrl && (
+                            <a
+                              href={item.videoUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                              className={styles.inlineAction}
+                            >
+                              <Video size={13} aria-hidden="true" />
+                              Watch video
+                              <ExternalLink size={11} aria-hidden="true" />
+                            </a>
+                          )}
+                          <button
+                            type="button"
+                            className={styles.inlineAction}
+                            aria-label={`Remove note from ${item.name}`}
+                            onClick={() => removeSupporter(item.id)}
+                          >
+                            <Trash2 size={12} aria-hidden="true" />
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* About Card */}
+            <section className={styles.card} aria-labelledby="about-heading">
+              <h2 id="about-heading" className={styles.cardTitle}>
+                About Jaishak J
+              </h2>
+              <p className={styles.aboutText}>
+                I build applied AI pipelines, retrieval-augmented generation systems, numerical
+                simulations, and full-stack software out of Chennai, India. Every coffee helps keep
+                the side projects online, fuels late-night debugging, and supports open-source work.
+              </p>
+              <div className={styles.aboutLinks}>
+                <a
+                  href="https://github.com/jaishakj"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.aboutChip}
+                >
+                  <GitHubIcon width={14} height={14} /> GitHub
+                </a>
+                <a
+                  href="https://www.linkedin.com/in/jaishakj"
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.aboutChip}
+                >
+                  <LinkedInIcon width={14} height={14} /> LinkedIn
+                </a>
+                <a href="mailto:jaishak.dev@gmail.com" className={styles.aboutChip}>
+                  <Mail size={14} aria-hidden="true" /> Email
+                </a>
+                <a href="#resume" className={styles.aboutChip}>
+                  Résumé <ArrowUpRight size={13} aria-hidden="true" />
+                </a>
+              </div>
+            </section>
+          </>
+        ) : (
+          /* Posts Tab */
+          <>
+            <div className={styles.filterRow} role="group" aria-label="Filter posts by category">
+              {postCategories.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  className={`${styles.filterPill} ${postFilter === cat ? styles.filterPillActive : ''}`}
+                  aria-pressed={postFilter === cat}
+                  onClick={() => setPostFilter(cat)}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.postList}>
+              {filteredPosts.map((project) => {
+                const liked = Boolean(likedPosts[project.id]);
+                const repoUrl = project.github ?? project.live ?? '#projects';
+                return (
+                  <article key={project.id} className={styles.postCard}>
+                    <div className={styles.postMeta}>
+                      <span className={styles.postCat}>{project.category}</span>
+                      <span>BUILD #{project.number}</span>
+                    </div>
+                    <h3 className={styles.postTitle}>{project.title}</h3>
+                    <p className={styles.postExcerpt}>{project.description}</p>
+                    <div className={styles.postTech}>
+                      {project.technologies.slice(0, 5).map((tech) => (
+                        <span key={tech} className="tag">
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <div className={styles.postFooter}>
+                      <div className={styles.postActions}>
+                        <button
+                          type="button"
+                          className={`${styles.inlineAction} ${liked ? styles.inlineActionLiked : ''}`}
+                          aria-pressed={liked}
+                          onClick={() => togglePostLike(project.id)}
+                        >
+                          <Heart
+                            size={14}
+                            fill={liked ? 'currentColor' : 'none'}
+                            aria-hidden="true"
+                          />
+                          {liked ? 'Liked' : 'Like'}
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.inlineAction}
+                          onClick={() => handleShare(project.title, repoUrl)}
+                        >
+                          <Share2 size={14} aria-hidden="true" />
+                          Share
+                        </button>
+                      </div>
+                      <a
+                        href={repoUrl}
+                        target={repoUrl.startsWith('http') ? '_blank' : undefined}
+                        rel={repoUrl.startsWith('http') ? 'noreferrer' : undefined}
+                        className={styles.aboutChip}
+                      >
+                        Explore <ArrowUpRight size={13} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Confirmation / Checkout Modal */}
+      {modalOpen && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="checkout-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setModalOpen(false);
+          }}
+        >
+          <div className={styles.modal}>
+            {!checkoutDone ? (
+              <>
+                <div className={styles.modalHeader}>
+                  <h2 id="checkout-title" className={styles.modalTitle}>
+                    Complete your support
+                  </h2>
+                  <button
+                    type="button"
+                    className={styles.modalClose}
+                    aria-label="Close modal"
+                    onClick={() => setModalOpen(false)}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className={styles.summaryBox}>
+                  <div className={styles.summaryRow}>
+                    <span className={styles.summaryLabel}>COFFEES</span>
+                    <span className={styles.summaryValue}>
+                      {effectiveCount} × {formatMoney(PRICE_PER_COFFEE[currency], currency)}
+                    </span>
+                  </div>
+                  <div className={styles.summaryRow}>
+                    <span className={styles.summaryLabel}>FREQUENCY</span>
+                    <span className={styles.summaryValue}>{monthly ? 'Monthly' : 'One-time'}</span>
+                  </div>
+                  <div className={styles.summaryRow}>
+                    <span className={styles.summaryLabel}>FROM</span>
+                    <span className={styles.summaryValue}>{name.trim() || 'Someone'}</span>
+                  </div>
+                  <div className={styles.summaryRow}>
+                    <span className={styles.summaryLabel}>TOTAL</span>
+                    <span className={styles.summaryValue}>
+                      {formatMoney(totalAmount, currency)}
+                      {monthly ? ' / mo' : ''}
+                    </span>
+                  </div>
+                </div>
+
+                <div className={styles.upiRow}>
+                  <span>UPI: {OWNER_UPI_ID}</span>
+                  <button
+                    type="button"
+                    className={styles.inlineAction}
+                    onClick={() => handleCopyLink(OWNER_UPI_ID, 'UPI ID copied')}
+                  >
+                    <Copy size={13} aria-hidden="true" />
+                    Copy
+                  </button>
+                </div>
+
+                <p className={styles.demoNotice}>
+                  Demo checkout: no real payment is processed in-browser. Confirming saves your
+                  supporter note locally in Recent supporters.
+                </p>
+
+                <div className={styles.modalActions}>
+                  <button type="button" className={styles.supportBtn} onClick={handleConfirmSupport}>
+                    <Sparkles size={16} aria-hidden="true" />
+                    Confirm &amp; Leave Note
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className={styles.successState}>
+                <div className={styles.successIcon} aria-hidden="true">
+                  <Check size={28} />
+                </div>
+                <h2 id="checkout-title" className={styles.modalTitle}>
+                  Thank you so much!
+                </h2>
+                <p className={styles.aboutText}>
+                  Your coffee note has been added to Recent supporters. Your support genuinely keeps
+                  the projects brewing.
+                </p>
+                <div className={styles.modalActions} style={{ width: '100%' }}>
+                  <button type="button" className={styles.supportBtn} onClick={() => setModalOpen(false)}>
+                    View in Recent supporters
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toast && (
+        <div className={styles.toast} role="status" aria-live="polite">
+          <Check size={14} aria-hidden="true" />
+          {toast}
+        </div>
+      )}
+    </main>
+  );
+}

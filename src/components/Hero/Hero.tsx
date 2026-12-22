@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowDown, FileText, Mail } from 'lucide-react';
+import { ArrowDown, Coffee, FileText, Mail } from 'lucide-react';
 import { ProfileCard } from '../ProfileCard/ProfileCard';
 import { TechnoGauge } from '../ProfileCard/TechnoGauge';
 import { Magnetic } from '../Magnetic/Magnetic';
@@ -130,6 +130,9 @@ export function Hero() {
               </a>
               <a href="mailto:jaishak.dev@gmail.com" className="btn">
                 <Mail size={15} aria-hidden="true" /> Get in Touch
+              </a>
+              <a href="#coffee" className="btn">
+                <Coffee size={15} aria-hidden="true" /> Buy me a coffee
               </a>
             </div>
 

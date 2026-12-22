@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Coffee, Menu, X } from 'lucide-react';
 import { navItems } from '../../data/navigation';
 import { useScrollProgress } from '../../hooks/useScrollProgress';
 import { ThemeToggle } from '../ThemeToggle/ThemeToggle';
@@ -14,9 +14,11 @@ type Props = {
 
 export function Navbar({ logoRevealed }: Props) {
   const progressRef = useScrollProgress<HTMLDivElement>();
-  const [activeId, setActiveId] = useState(() =>
-    window.location.hash === '#resume' ? 'resume' : 'home'
-  );
+  const [activeId, setActiveId] = useState(() => {
+    if (window.location.hash === '#resume') return 'resume';
+    if (window.location.hash === '#coffee') return 'coffee';
+    return 'home';
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const navRef = useRef<HTMLDivElement | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement | null>(null);
@@ -24,6 +26,7 @@ export function Navbar({ logoRevealed }: Props) {
   useEffect(() => {
     const syncActiveView = () => {
       if (window.location.hash === '#resume') setActiveId('resume');
+      else if (window.location.hash === '#coffee') setActiveId('coffee');
       else if (!window.location.hash) setActiveId('home');
       setMenuOpen(false);
     };
@@ -126,6 +129,15 @@ export function Navbar({ logoRevealed }: Props) {
         <div className={styles.actions}>
           <MusicPlayer src="/assets/Sleeping-City.mp3" />
           <ThemeToggle />
+          <a
+            href="#coffee"
+            className={`${styles.coffeeBtn} ${activeId === 'coffee' ? styles.coffeeBtnActive : ''}`}
+            aria-label="Buy me a coffee"
+            title="Buy me a coffee"
+          >
+            <Coffee size={15} aria-hidden="true" />
+            <span>Coffee</span>
+          </a>
           <Magnetic strength={6}>
             <a href="#resume" className={styles.resumeBtn}>
               Résumé
@@ -168,6 +180,17 @@ export function Navbar({ logoRevealed }: Props) {
                 </li>
               );
             })}
+            <li>
+              <a
+                href="#coffee"
+                className={`${styles.mobileLink} ${activeId === 'coffee' ? styles.mobileLinkActive : ''}`}
+                aria-current={activeId === 'coffee' ? 'page' : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className={styles.mobileLinkDot} />
+                Buy me a coffee
+              </a>
+            </li>
             <li>
               <a
                 href="#resume"
