@@ -41,6 +41,48 @@ type Supporter = {
   likedByMe?: boolean;
 };
 
+type CoffeePost = {
+  id: string;
+  category: string;
+  badge: string;
+  title: string;
+  description: string;
+  tags: string[];
+  url: string;
+  actionLabel: string;
+};
+
+const MEDIUM_POSTS: CoffeePost[] = [
+  {
+    id: 'medium-ai-software-designers',
+    category: 'Writing',
+    badge: 'MEDIUM ARTICLE',
+    title: 'Software Designers Are Being Replaced by AI. This Time, It Will Be Different.',
+    description:
+      'An essay on Medium exploring how AI is reshaping software design workflows and why this shift feels fundamentally different.',
+    tags: ['Medium', 'AI', 'Software Design', 'Essay'],
+    url: 'https://medium.com/@jaishak/software-designers-are-being-replaced-by-ai-this-time-it-will-be-different-f4576f54f112?sharedUserId=jaishak',
+    actionLabel: 'Read',
+  },
+];
+
+const ALL_COFFEE_POSTS: CoffeePost[] = [
+  ...MEDIUM_POSTS,
+  ...projects.map((project): CoffeePost => ({
+    id: project.id,
+    category: project.category,
+    badge: `BUILD #${project.number}`,
+    title: project.title,
+    description: project.description,
+    tags: project.technologies.slice(0, 5),
+    url:
+      project.id === 'fsociety'
+        ? 'https://fsociety-63.vercel.app/'
+        : project.live ?? project.github ?? '#projects',
+    actionLabel: 'Explore',
+  })),
+];
+
 const PRESET_COUNTS = [1, 3, 5, 10, 20] as const;
 const PRICE_PER_COFFEE: Record<Currency, number> = {
   INR: 280,
@@ -240,12 +282,15 @@ export function CoffeePage() {
   }, [modalOpen, checkoutDone, universalUpiUrl]);
 
   const postCategories = useMemo(
-    () => ['All', ...Array.from(new Set(projects.map((p) => p.category)))],
+    () => ['All', ...Array.from(new Set(ALL_COFFEE_POSTS.map((p) => p.category)))],
     []
   );
 
   const filteredPosts = useMemo(
-    () => (postFilter === 'All' ? projects : projects.filter((p) => p.category === postFilter)),
+    () =>
+      postFilter === 'All'
+        ? ALL_COFFEE_POSTS
+        : ALL_COFFEE_POSTS.filter((p) => p.category === postFilter),
     [postFilter]
   );
 
@@ -475,7 +520,7 @@ export function CoffeePage() {
               onClick={() => setActiveTab('posts')}
             >
               Posts
-              <span className={styles.tabCount}>{projects.length}</span>
+              <span className={styles.tabCount}>{ALL_COFFEE_POSTS.length}</span>
             </button>
           </div>
         </section>
@@ -788,21 +833,35 @@ export function CoffeePage() {
             </div>
 
             <div className={styles.postList}>
-              {filteredPosts.map((project) => {
-                const liked = Boolean(likedPosts[project.id]);
-                const repoUrl = project.github ?? project.live ?? '#projects';
+              {filteredPosts.map((post) => {
+                const liked = Boolean(likedPosts[post.id]);
+                const isExternal = post.url.startsWith('http');
                 return (
-                  <article key={project.id} className={styles.postCard}>
+                  <article key={post.id} className={styles.postCard}>
                     <div className={styles.postMeta}>
-                      <span className={styles.postCat}>{project.category}</span>
-                      <span>BUILD #{project.number}</span>
+                      <span className={styles.postCat}>{post.category}</span>
+                      <span>{post.badge}</span>
                     </div>
-                    <h3 className={styles.postTitle}>{project.title}</h3>
-                    <p className={styles.postExcerpt}>{project.description}</p>
+                    <h3 className={styles.postTitle}>
+                      <a
+                        href={post.url}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noreferrer' : undefined}
+                        className={styles.postTitleLink}
+                      >
+                        <span>{post.title}</span>
+                        <ArrowUpRight
+                          size={15}
+                          className={styles.postTitleIcon}
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </h3>
+                    <p className={styles.postExcerpt}>{post.description}</p>
                     <div className={styles.postTech}>
-                      {project.technologies.slice(0, 5).map((tech) => (
-                        <span key={tech} className="tag">
-                          {tech}
+                      {post.tags.map((tag) => (
+                        <span key={tag} className="tag">
+                          {tag}
                         </span>
                       ))}
                     </div>
@@ -812,7 +871,7 @@ export function CoffeePage() {
                           type="button"
                           className={`${styles.inlineAction} ${liked ? styles.inlineActionLiked : ''}`}
                           aria-pressed={liked}
-                          onClick={() => togglePostLike(project.id)}
+                          onClick={() => togglePostLike(post.id)}
                         >
                           <Heart
                             size={14}
@@ -824,19 +883,19 @@ export function CoffeePage() {
                         <button
                           type="button"
                           className={styles.inlineAction}
-                          onClick={() => handleShare(project.title, repoUrl)}
+                          onClick={() => handleShare(post.title, post.url)}
                         >
                           <Share2 size={14} aria-hidden="true" />
                           Share
                         </button>
                       </div>
                       <a
-                        href={repoUrl}
-                        target={repoUrl.startsWith('http') ? '_blank' : undefined}
-                        rel={repoUrl.startsWith('http') ? 'noreferrer' : undefined}
+                        href={post.url}
+                        target={isExternal ? '_blank' : undefined}
+                        rel={isExternal ? 'noreferrer' : undefined}
                         className={styles.aboutChip}
                       >
-                        Explore <ArrowUpRight size={13} aria-hidden="true" />
+                        {post.actionLabel} <ArrowUpRight size={13} aria-hidden="true" />
                       </a>
                     </div>
                   </article>
