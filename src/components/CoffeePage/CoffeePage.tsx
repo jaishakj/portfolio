@@ -14,6 +14,7 @@ import {
   Mail,
   MoreHorizontal,
   Share2,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Trash2,
@@ -120,6 +121,7 @@ export function CoffeePage() {
   const [menuOpen, setMenuOpen] = useState<boolean>(false);
   const [infoTip, setInfoTip] = useState<'support' | 'monthly' | null>(null);
   const [modalOpen, setModalOpen] = useState<boolean>(false);
+  const [cardModalOpen, setCardModalOpen] = useState<boolean>(false);
   const [checkoutDone, setCheckoutDone] = useState<boolean>(false);
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [toast, setToast] = useState<string | null>(null);
@@ -176,7 +178,8 @@ export function CoffeePage() {
       if (e.key === 'Escape') {
         setMenuOpen(false);
         setInfoTip(null);
-        if (modalOpen) setModalOpen(false);
+        if (cardModalOpen) setCardModalOpen(false);
+        else if (modalOpen) setModalOpen(false);
       }
     };
     const onPointerDown = (e: PointerEvent) => {
@@ -190,7 +193,7 @@ export function CoffeePage() {
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('pointerdown', onPointerDown);
     };
-  }, [modalOpen]);
+  }, [modalOpen, cardModalOpen]);
 
   const effectiveCount = useMemo(() => {
     const parsed = parseInt(customCount, 10);
@@ -892,18 +895,19 @@ export function CoffeePage() {
                   Pay ₹{amountInInr.toLocaleString('en-IN')} securely with UPI
                 </a>
 
-                {EXTERNAL_CARD_PAYMENT_LINK && (
-                  <a
-                    href={EXTERNAL_CARD_PAYMENT_LINK}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={styles.cardLinkBtn}
-                  >
-                    <CreditCard size={15} aria-hidden="true" />
-                    Pay with Card / Link
-                    <ExternalLink size={13} aria-hidden="true" />
-                  </a>
-                )}
+                {/* Pay with Credit Card button -> opens dedicated secure card modal */}
+                <button
+                  type="button"
+                  className={styles.cardLinkBtn}
+                  onClick={() => {
+                    setModalOpen(false);
+                    setCardModalOpen(true);
+                  }}
+                >
+                  <CreditCard size={16} aria-hidden="true" />
+                  Pay with Credit Card
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </button>
 
                 <div className={styles.modalDivider}>OR CHOOSE YOUR UPI APP</div>
 
@@ -1009,6 +1013,131 @@ export function CoffeePage() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Secure Credit Card Checkout Modal */}
+      {cardModalOpen && (
+        <div
+          className={styles.modalBackdrop}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="card-checkout-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setCardModalOpen(false);
+          }}
+        >
+          <div className={styles.modal}>
+            <div className={styles.modalAvatarWrap}>
+              <img
+                src="/assets/anime2.png"
+                alt="Jaishak J"
+                className={styles.modalAvatar}
+                width={68}
+                height={68}
+              />
+            </div>
+
+            <div className={styles.modalHeader}>
+              <button
+                type="button"
+                className={styles.modalClose}
+                aria-label="Close card checkout modal"
+                onClick={() => setCardModalOpen(false)}
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+              <h2 id="card-checkout-title" className={styles.modalTitle}>
+                Support {OWNER_PAYEE_NAME}
+              </h2>
+              <p className={styles.modalSub}>
+                You&apos;ll be charged{' '}
+                <strong>
+                  {formatMoney(totalAmount, currency)}
+                  {monthly ? ' / month' : ''}
+                </strong>
+              </p>
+            </div>
+
+            <div className={styles.cardBrandRow} aria-label="Supported card networks">
+              <span className={styles.cardBrandPill}>VISA</span>
+              <span className={styles.cardBrandPill}>MASTERCARD</span>
+              <span className={styles.cardBrandPill}>AMEX</span>
+              <span className={styles.cardBrandPill}>RUPAY</span>
+            </div>
+
+            <div className={styles.securityRow}>
+              <ShieldCheck size={13} className={styles.securityIcon} aria-hidden="true" />
+              <span>PCI-DSS hosted checkout · Zero card details touch this site</span>
+            </div>
+
+            {EXTERNAL_CARD_PAYMENT_LINK ? (
+              <>
+                <a
+                  href={EXTERNAL_CARD_PAYMENT_LINK}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={styles.hostedPrimaryBtn}
+                >
+                  <Lock size={16} aria-hidden="true" />
+                  Continue to Secure Card Checkout
+                  <ExternalLink size={14} aria-hidden="true" />
+                </a>
+                <p className={styles.demoNotice}>
+                  You&apos;ll be redirected to our verified payment provider to complete your{' '}
+                  {formatMoney(totalAmount, currency)} payment securely.
+                </p>
+              </>
+            ) : (
+              <div className={styles.hostedCheckoutCard}>
+                <div className={styles.hostedHeading}>
+                  <Lock size={14} className={styles.securityIcon} aria-hidden="true" />
+                  <span>Card checkout not connected yet</span>
+                </div>
+                <p className={styles.hostedBody}>
+                  For your security, this portfolio never collects credit card numbers, expiry
+                  dates, or CVCs directly in the browser. Connect a hosted PCI-DSS payment link to
+                  enable instant card payments:
+                </p>
+                <div className={styles.providerList}>
+                  <a
+                    href="https://razorpay.com/payment-links/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.providerItem}
+                  >
+                    <span>Razorpay Payment Links (India / Cards / UPI)</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                  <a
+                    href="https://stripe.com/payments/payment-links"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={styles.providerItem}
+                  >
+                    <span>Stripe Payment Links (Global / Link)</span>
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                </div>
+                <p className={styles.demoNotice}>
+                  Paste your hosted URL into <code>EXTERNAL_CARD_PAYMENT_LINK</code> in{' '}
+                  <code>CoffeePage.tsx</code> to activate this button.
+                </p>
+              </div>
+            )}
+
+            <button
+              type="button"
+              className={styles.backToUpiBtn}
+              onClick={() => {
+                setCardModalOpen(false);
+                setModalOpen(true);
+              }}
+            >
+              <ArrowLeft size={14} aria-hidden="true" />
+              Back to UPI Payment (Active now)
+            </button>
           </div>
         </div>
       )}
