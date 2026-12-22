@@ -359,7 +359,15 @@ export function CoffeePage() {
         {/* Profile Header Card */}
         <section className={styles.profileCard} aria-label="Creator profile">
           <div className={styles.banner}>
-            <div className={styles.bannerGrid} aria-hidden="true" />
+            <img
+              src="/assets/bg.gif"
+              alt=""
+              aria-hidden="true"
+              className={styles.bannerGif}
+              loading="eager"
+              decoding="async"
+            />
+            <div className={styles.bannerOverlay} aria-hidden="true" />
             <span className={styles.bannerTag}>SUPPORT // OPEN SOURCE &amp; AI</span>
           </div>
 
