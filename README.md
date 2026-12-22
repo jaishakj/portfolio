@@ -28,5 +28,6 @@ If you are developing a production application, we recommend enabling type-aware
   }
 }
 ```
+[![Architecture diagram](https://gitdiagram.com/diagram-badge.svg)](https://gitdiagram.com/jaishakj/portfolio?utm_source=readme&utm_medium=badge)
 
 See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
