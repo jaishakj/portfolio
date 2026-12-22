@@ -50,7 +50,7 @@ const SUPPORTERS_STORAGE_KEY = 'jaishak_coffee_supporters_v1';
 const POST_LIKES_STORAGE_KEY = 'jaishak_coffee_post_likes_v1';
 
 // Replace with your real UPI ID or external Buy Me a Coffee link when ready.
-const OWNER_UPI_ID = 'jaishak.dev@upi';
+const OWNER_UPI_ID = 'jaishak1219@okicici';
 
 function formatMoney(amount: number, currency: Currency): string {
   return `${CURRENCY_SYMBOL[currency]}${amount.toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US')}`;
