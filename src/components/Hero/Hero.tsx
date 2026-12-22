@@ -158,11 +158,6 @@ export function Hero() {
           <div ref={stageRef} className={styles.right}>
             <div className={styles.stageWindow}>
               <div className={styles.windowHeader}>
-                <div className={styles.windowDots} aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
                 <span className={styles.windowTitle}>
                   {portraitIndex === 0 ? 'INTERACTIVE // MASCOT CHIBI' : 'STUDIO // PROFILE PORTRAIT'}
                 </span>

@@ -7,7 +7,9 @@ export function Education() {
     <div className={styles.ledger}>
       <div className={styles.ledgerHeader}>
         <span className={styles.ledgerCategory}>ACADEMIC FOUNDATION //</span>
-        <span className={styles.ledgerIndex}>02 ENTRIES</span>
+        <span className={styles.ledgerIndex}>
+          {String(education.length).padStart(2, '0')} {education.length === 1 ? 'ENTRY' : 'ENTRIES'}
+        </span>
       </div>
 
       <div className={styles.list}>

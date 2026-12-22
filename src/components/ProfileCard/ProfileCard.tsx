@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Briefcase, Terminal } from 'lucide-react';
+import { projects } from '../../data/projects';
 import styles from './ProfileCard.module.css';
 
 export function ProfileCard() {
@@ -23,7 +24,7 @@ export function ProfileCard() {
             <span className={styles.iconTile}>
               <Briefcase size={13} />
             </span>
-            <span className={styles.eyebrow}>PROFILE / JJ-2025</span>
+            <span className={styles.eyebrow}>PROFILE / JJ-SYS</span>
           </div>
 
           <p className={styles.title}>PROFESSIONAL</p>
@@ -32,12 +33,12 @@ export function ProfileCard() {
           <div className={styles.barcode} aria-hidden="true" />
 
           <p className={styles.text}>
-            Building AI systems that solve real-world problems—from computer vision
+            Building AI systems that solve real problems, from computer vision
             pipelines to RAG applications.
           </p>
 
           <div className={styles.footer}>
-            <span className={styles.readout}>7+ PROJECTS</span>
+            <span className={styles.readout}>{String(projects.length).padStart(2, '0')} PROJECTS</span>
             <span className={styles.readout}>AI / CV / WEB</span>
             <span className={`${styles.readout} ${styles.live}`}>
               <span className={styles.dot} /> ACTIVE
@@ -65,8 +66,8 @@ export function ProfileCard() {
             and Prod.
           </p>
           <p className={styles.subtext}>
-            I spend more time arguing with LLMs than with people—and surprisingly, the
-            LLMs usually lose.
+            I spend more time arguing with LLMs than with people, and surprisingly,
+            the LLMs usually lose.
           </p>
           <div className={styles.terminal}>
             <span>git commit -m "works on my machine"</span>

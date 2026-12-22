@@ -70,22 +70,24 @@
 .time {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
   color: var(--color-ink);
   letter-spacing: 0.02em;
   line-height: 1;
 }
 
 .seconds {
-  font-size: 0.6rem;
+  font-size: 0.62rem;
   color: var(--color-text-muted);
   margin-left: 2px;
 }
 
 .sync {
   font-family: var(--font-mono);
-  font-size: 0.5rem;
-  letter-spacing: 0.06em;
+  font-size: 0.56rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.05em;
   color: var(--color-accent);
   margin-top: 2px;
 }

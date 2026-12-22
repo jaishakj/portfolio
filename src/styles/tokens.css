@@ -22,7 +22,7 @@
   --color-ink: #F5F5F7;
   --color-text: #E0E0E6;
   --color-text-muted: #8E8E9E;
-  --color-text-subtle: #626270;
+  --color-text-subtle: #828294;
   --color-accent: #F56E0F;
   --color-accent-hover: #FF7E24;
   --color-accent-soft: rgba(245, 110, 15, 0.12);
@@ -37,13 +37,25 @@
   --md-sys-color-on-primary: var(--color-on-accent);
   --md-sys-color-primary-container: #451E06;
   --md-sys-color-on-primary-container: #FFDCCC;
+  --md-sys-color-secondary: #8E8E9E;
+  --md-sys-color-secondary-container: #23232F;
+  --md-sys-color-on-secondary-container: #E8E8F0;
+  --md-sys-color-tertiary: #FF9F5A;
   --md-sys-color-surface: var(--color-bg);
+  --md-sys-color-surface-container-low: #121218;
   --md-sys-color-surface-container: var(--color-surface);
   --md-sys-color-surface-container-high: var(--color-surface-strong);
   --md-sys-color-on-surface: var(--color-text);
   --md-sys-color-on-surface-variant: var(--color-text-muted);
   --md-sys-color-outline: var(--color-border-strong);
   --md-sys-color-outline-variant: var(--color-border);
+
+  /* Shape tokens mapped to design-system radii */
+  --md-sys-shape-corner-small: var(--radius-xs);
+  --md-sys-shape-corner-medium: var(--radius-sm);
+  --md-sys-shape-corner-large: var(--radius-md);
+  --md-sys-shape-corner-extra-large: var(--radius-lg);
+  --md-sys-shape-corner-full: var(--radius-pill);
 
   /* ---- typography ---- */
   --font-display: 'Axera Round', 'Inter', -apple-system, sans-serif;
@@ -93,8 +105,8 @@
   --color-surface-strong: #EAEAE4;
   --color-ink: #111114;
   --color-text: #282830;
-  --color-text-muted: #646472;
-  --color-text-subtle: #9898A4;
+  --color-text-muted: #5C5C69;
+  --color-text-subtle: #686876;
   --color-accent: #F56E0F;
   --color-accent-hover: #DF5F02;
   --color-accent-soft: rgba(245, 110, 15, 0.09);
@@ -106,7 +118,12 @@
 
   --md-sys-color-primary-container: #FFE5D6;
   --md-sys-color-on-primary-container: #3E1600;
+  --md-sys-color-secondary: #5C5C69;
+  --md-sys-color-secondary-container: #ECECE6;
+  --md-sys-color-on-secondary-container: #1F1F26;
+  --md-sys-color-tertiary: #C84F00;
   --md-sys-color-surface: var(--color-bg);
+  --md-sys-color-surface-container-low: #F5F5F1;
   --md-sys-color-surface-container: var(--color-surface);
   --md-sys-color-surface-container-high: var(--color-surface-strong);
   --md-sys-color-on-surface: var(--color-text);

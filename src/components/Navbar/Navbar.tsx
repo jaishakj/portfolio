@@ -34,11 +34,16 @@ export function Navbar({ logoRevealed }: Props) {
     return () => window.removeEventListener('hashchange', syncActiveView);
   }, []);
 
-  // IntersectionObserver scrollspy
+  // IntersectionObserver scrollspy (re-attaches when returning from sub-pages)
+  const isSubPage = activeId === 'resume' || activeId === 'coffee';
   useEffect(() => {
+    if (isSubPage) return;
+
     const sections = navItems
       .map((item) => document.querySelector(item.href))
       .filter((el): el is Element => Boolean(el));
+
+    if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -65,7 +70,7 @@ export function Navbar({ logoRevealed }: Props) {
       observer.disconnect();
       window.removeEventListener('scroll', onScroll);
     };
-  }, []);
+  }, [isSubPage]);
 
   // Keyboard escape
   useEffect(() => {

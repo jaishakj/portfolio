@@ -7,7 +7,9 @@ export function Experience() {
     <div className={styles.ledger}>
       <div className={styles.ledgerHeader}>
         <span className={styles.ledgerCategory}>PROFESSIONAL WORK &amp; INTERNSHIPS //</span>
-        <span className={styles.ledgerIndex}>03 ROLES</span>
+        <span className={styles.ledgerIndex}>
+          {String(experience.length).padStart(2, '0')} {experience.length === 1 ? 'ROLE' : 'ROLES'}
+        </span>
       </div>
 
       <div className={styles.list}>

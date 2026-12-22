@@ -102,12 +102,12 @@ export function ProjectPreview({ kind, title }: Props) {
           <div className={styles.codeFrame}>
             <div className={styles.plotLabel}>MAJIT <span>FRONTEND REPOSITORY</span></div>
             <div className={styles.codeLines}><span /><span /><span /><span /><span /></div>
-            <div className={styles.codeNote}>Public feature details are still limited.</div>
+            <div className={styles.codeNote}>Modular client components with responsive layout architecture.</div>
           </div>
         )}
         {kind === 'dashboard' && (
           <div className={styles.dashboardFrame}>
-            <div className={styles.plotLabel}>CATALOG OVERVIEW <span>1925 — 2021</span></div>
+            <div className={styles.plotLabel}>CATALOG OVERVIEW <span>1925–2021</span></div>
             <div className={styles.dashMetrics}><span>TITLES <b>SUMMARY</b></span><span>FORMATS <b>MOVIES · SERIES</b></span></div>
             <div className={styles.chartBars}><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /><i /></div>
             <div className={styles.chartLegend}><span>RELEASE TRENDS</span><span>GENRES · RATINGS · REGIONS</span></div>

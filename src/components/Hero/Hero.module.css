@@ -20,6 +20,11 @@
   font-size: 0.72rem;
   overflow-x: auto;
   white-space: nowrap;
+  scrollbar-width: none;
+}
+
+.statusBar::-webkit-scrollbar {
+  display: none;
 }
 
 .statusItem {
@@ -33,7 +38,6 @@
   height: 7px;
   border-radius: 50%;
   background: #22C55E;
-  box-shadow: 0 0 8px #22c55e88;
   animation: pulse 2.2s infinite ease-in-out;
 }
 
@@ -224,18 +228,6 @@
   font-size: 0.65rem;
 }
 
-.windowDots {
-  display: flex;
-  gap: 4px;
-}
-
-.windowDots span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--color-border-strong);
-}
-
 .windowTitle {
   color: var(--color-text-muted);
   letter-spacing: 0.06em;
@@ -377,7 +369,7 @@
     justify-self: center;
   }
   .title {
-    font-size: clamp(2.35rem, 10vw, 4rem);
+    font-size: clamp(1.65rem, 7.2vw, 2.5rem);
   }
   .profileRow {
     flex-direction: column;

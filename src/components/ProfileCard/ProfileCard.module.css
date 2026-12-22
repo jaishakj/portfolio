@@ -11,7 +11,7 @@
 
 .inner {
   position: relative;
-  min-height: 240px;
+  min-height: 256px;
   transform-style: preserve-3d;
   transition: transform 0.65s var(--ease-brutal);
 }
@@ -175,7 +175,6 @@
   height: 6px;
   border-radius: 50%;
   background: #22C55E;
-  box-shadow: 0 0 6px #22C55E;
 }
 
 .terminal {
@@ -208,4 +207,10 @@
 
 @keyframes blink {
   50% { opacity: 0; }
+}
+
+@media (max-width: 480px) {
+  .inner {
+    min-height: 288px;
+  }
 }
